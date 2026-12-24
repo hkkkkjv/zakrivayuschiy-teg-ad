@@ -22,20 +22,17 @@ likeButtonArray.forEach((button, index) => {
 });
 
 function toggleIsLiked(heart, button) {
-  heart.classList.toggle('is-liked');
-  setButtonText(heart, button);
+  const liked = heart.classList.toggle('is-liked');
+  heart.closest('.card__icon-button').setAttribute('aria-pressed', String(liked));
+  setButtonText(button, liked);
 }
 
-function setButtonText(heart, button) {
-  if ([...heart.classList].includes('is-liked')) {
-    setTimeout(
-      () => (button.querySelector('.button__text').textContent = 'Unlike'),
-      500
-    );
-  } else {
-    setTimeout(
-      () => (button.querySelector('.button__text').textContent = 'Like'),
-      500
-    );
-  }
+const pendingUpdates = new WeakMap();
+
+function setButtonText(button, liked) {
+  clearTimeout(pendingUpdates.get(button));
+  const timer = setTimeout(() => {
+    button.querySelector('.button__text').textContent = liked ? 'Unlike' : 'Like';
+  }, 500);
+  pendingUpdates.set(button, timer);
 }
